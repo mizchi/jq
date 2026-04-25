@@ -343,7 +343,7 @@ fn eval(
             eval(se, input, env, sv => {
               match sv {
                 Number(n, ..) =>
-                  if not(is_nan(n)) {
+                  if !(is_nan(n)) {
                     s = Some(n.floor().to_int())
                   }
                 _ => raise JqError("slice index must be a number")
@@ -356,7 +356,7 @@ fn eval(
             eval(ee, input, env, ev => {
               match ev {
                 Number(n, ..) =>
-                  if not(is_nan(n)) {
+                  if !(is_nan(n)) {
                     let floored = n.floor()
                     // jq uses ceil for end index on non-integer floats
                     let idx = if floored < n {
@@ -457,7 +457,7 @@ fn eval(
           yield_(v)
         }
       })
-      if not(has_result) {
+      if !(has_result) {
         eval(right, input, env, yield_)
       }
     }
@@ -480,7 +480,7 @@ fn eval(
       let buf = StringBuilder::new()
       for part in parts {
         let (lit, filter_opt) = part
-        if not(lit.is_empty()) {
+        if !(lit.is_empty()) {
           buf.write_string(lit)
         }
         match filter_opt {
@@ -516,7 +516,7 @@ fn eval(
           result = setpath_impl(result, p, vals[0])
         }
       }
-      if not(del_paths.is_empty()) {
+      if !(del_paths.is_empty()) {
         result = delpaths_impl(result, del_paths)
       }
       yield_(result)
@@ -542,7 +542,7 @@ fn eval(
         }
         let mut succeeded = false
         for i = 0; i < patterns.length(); i = i + 1 {
-          if not(succeeded) {
+          if !(succeeded) {
             let results : Array[Json] = []
             let mut had_error = false
             (fn() -> Unit raise JqError {
@@ -551,7 +551,7 @@ fn eval(
             })() catch {
               JqError(_) => had_error = true
             }
-            if not(had_error) {
+            if !(had_error) {
               succeeded = true
               for r in results {
                 yield_(r)
@@ -566,7 +566,7 @@ fn eval(
       eval_path(path_expr, input, env, p => paths.push(p))
       for p in paths {
         let current = getpath_impl(result, p)
-        if not(is_truthy(current)) {
+        if !(is_truthy(current)) {
           let new_val = eval_single(value_expr, input, env)
           result = setpath_impl(result, p, new_val)
         }

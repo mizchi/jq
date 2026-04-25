@@ -122,7 +122,7 @@ fn eval_builtin(
         }
         _ => raise JqError("add requires array input")
       }
-    "not" => yield_(Json::boolean(not(is_truthy(input))))
+    "not" => yield_(Json::boolean(!(is_truthy(input))))
     "reverse" =>
       match input {
         Array(arr) => {
@@ -420,7 +420,7 @@ fn eval_builtin(
           (Array(arr), Number(n, ..)) =>
             yield_(
               Json::boolean(
-                not(is_nan(n)) && n.to_int() >= 0 && n.to_int() < arr.length(),
+                !(is_nan(n)) && n.to_int() >= 0 && n.to_int() < arr.length(),
               ),
             )
           _ => raise JqError("has: invalid arguments")
@@ -462,7 +462,7 @@ fn eval_builtin(
         let cond = args[1]
         let mut found = false
         eval(gen, input, env, v => {
-          if not(found) {
+          if !(found) {
             eval(cond, v, env, cv => {
               if is_truthy(cv) {
                 found = true
@@ -484,7 +484,7 @@ fn eval_builtin(
           Array(arr) => {
             let mut ok = true
             for v in arr {
-              if not(is_truthy(v)) {
+              if !(is_truthy(v)) {
                 ok = false
                 break
               }
@@ -499,8 +499,8 @@ fn eval_builtin(
           Array(arr) => {
             let mut ok = true
             for item in arr {
-              eval(f, item, env, v => if not(is_truthy(v)) { ok = false })
-              if not(ok) {
+              eval(f, item, env, v => if !(is_truthy(v)) { ok = false })
+              if !(ok) {
                 break
               }
             }
@@ -515,7 +515,7 @@ fn eval_builtin(
         eval(gen, input, env, v => {
           if ok {
             eval(cond, v, env, cv => {
-              if not(is_truthy(cv)) {
+              if !(is_truthy(cv)) {
                 ok = false
                 raise JqError("__break__")
               }
@@ -576,7 +576,7 @@ fn eval_builtin(
           let mut current_key = Json::null()
           for i = 0; i < keyed.length(); i = i + 1 {
             if i == 0 || keyed[i].0 != current_key {
-              if not(current_group.is_empty()) {
+              if !(current_group.is_empty()) {
                 groups.push(Json::array(current_group))
               }
               current_group = []
@@ -584,7 +584,7 @@ fn eval_builtin(
             }
             current_group.push(keyed[i].1)
           }
-          if not(current_group.is_empty()) {
+          if !(current_group.is_empty()) {
             groups.push(Json::array(current_group))
           }
           yield_(Json::array(groups))
@@ -882,7 +882,7 @@ fn eval_builtin(
       if args.length() == 1 {
         let mut found = false
         eval(args[0], input, env, v => {
-          if not(found) {
+          if !(found) {
             found = true
             yield_(v)
             raise JqError("__break__")
@@ -1139,7 +1139,7 @@ fn eval_builtin(
         Number(n, ..) =>
           yield_(
             Json::boolean(
-              not(is_nan(n)) && n != 0.0 && n != 1.0 / 0.0 && n != -1.0 / 0.0,
+              !(is_nan(n)) && n != 0.0 && n != 1.0 / 0.0 && n != -1.0 / 0.0,
             ),
           )
         _ => yield_(Json::boolean(false))
@@ -1148,7 +1148,7 @@ fn eval_builtin(
       match input {
         Number(n, ..) =>
           yield_(
-            Json::boolean(not(is_nan(n)) && n != 1.0 / 0.0 && n != -1.0 / 0.0),
+            Json::boolean(!(is_nan(n)) && n != 1.0 / 0.0 && n != -1.0 / 0.0),
           )
         _ => yield_(Json::boolean(false))
       }
@@ -1707,7 +1707,7 @@ fn eval_builtin(
         JqError("__break__") => ()
         e => raise e
       }
-      yield_(Json::boolean(not(found)))
+      yield_(Json::boolean(!(found)))
     }
     "nth" =>
       if args.length() == 2 {
@@ -1804,7 +1804,7 @@ fn eval_builtin(
       let update = args[1]
       let mut current = input
       while true {
-        if not(is_truthy(eval_single(cond, current, env))) {
+        if !(is_truthy(eval_single(cond, current, env))) {
           break
         }
         yield_(current)

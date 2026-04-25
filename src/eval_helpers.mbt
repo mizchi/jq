@@ -108,7 +108,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
             break
           }
         }
-        if not(found) {
+        if !(found) {
           result.push(a[i])
         }
       }
@@ -303,7 +303,7 @@ fn json_contains(a : Json, b : Json) -> Bool {
             break
           }
         }
-        if not(found) {
+        if !(found) {
           ok = false
           break
         }
@@ -314,7 +314,7 @@ fn json_contains(a : Json, b : Json) -> Bool {
       let mut ok = true
       map_b.each((k, vb) => {
         match map_a.get(k) {
-          Some(va) => if not(json_contains(va, vb)) { ok = false }
+          Some(va) => if !(json_contains(va, vb)) { ok = false }
           None => ok = false
         }
       })
@@ -353,7 +353,7 @@ fn walk_impl(
       map.each((k, v) => {
         let mut found = false
         walk_impl(v, f, env, walked => {
-          if not(found) {
+          if !(found) {
             found = true
             result[k] = walked
             raise JqError("__walk_break__")

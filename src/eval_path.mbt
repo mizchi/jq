@@ -174,7 +174,7 @@ fn eval_path(
         // first(expr) - path of first output of expr
         let mut done = false
         eval_path(args[0], input, env, p => {
-          if not(done) {
+          if !(done) {
             done = true
             yield_(p)
           }

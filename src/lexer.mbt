@@ -255,7 +255,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
         pos += 1
         if has_interp {
           let remaining = buf.to_string()
-          if not(remaining.is_empty()) {
+          if !(remaining.is_empty()) {
             parts.push(Lit(remaining))
           }
           tokens.push(StrInterp(parts))
