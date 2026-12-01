@@ -3,7 +3,7 @@ async fn main {
   let cmd = @argparse.Command(
     "moonjq",
     about="A jq clone in MoonBit",
-    version="0.1.0",
+    version="0.2.3",
     positionals=[@argparse.PositionArg("filter", about="jq filter expression")],
   )
   let matches = cmd.parse() catch {
