@@ -74,7 +74,7 @@ All caused by platform constraints (IEEE 754 double / JS string handling):
 
 | Issue | Tests | Detail |
 |---|---|---|
-| Large integers > 2^53 | 4 | Overflow to `Infinity` instead of exact representation |
+| Large integers > 2^53 | 4 | IEEE 754 rounding can lose integer precision |
 | `-0` handling | 1 | `abs` on `-0.0` outputs `0` instead of `-0` |
 | NUL byte (`\u0000`) in strings | 2 | `contains` and `toboolean` misbehave with embedded NUL |
 | `path()` error message | 1 | Missing result value in error message |

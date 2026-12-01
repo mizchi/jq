@@ -1,22 +1,28 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "mizchi/jq"
 
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
 // Values
 pub fn compile(String) -> Filter raise JqError
 
-pub fn run(String, Json) -> Array[Json] raise JqError
+pub fn run(String, @json.Json) -> Array[@json.Json] raise JqError
 
-pub fn run_compiled(Filter, Json) -> Array[Json] raise JqError
+pub fn run_compiled(Filter, @json.Json) -> Array[@json.Json] raise JqError
 
 pub fn run_string(String, String) -> Array[String] raise JqError
 
 // Errors
+#derive(Show, @debug.Debug)
 pub(all) suberror JqError {
   JqError(String)
 }
-pub impl Show for JqError
 
 // Types and methods
+#derive(Show, @debug.Debug)
 pub enum ArithOp {
   Add
   Sub
@@ -24,8 +30,8 @@ pub enum ArithOp {
   Div
   Mod
 }
-pub impl Show for ArithOp
 
+#derive(Show, @debug.Debug)
 pub enum CmpOp {
   Eq
   Ne
@@ -34,18 +40,18 @@ pub enum CmpOp {
   Le
   Ge
 }
-pub impl Show for CmpOp
 
+#derive(Show, @debug.Debug)
 pub enum Filter {
   Identity
   RecurseOp
   Field(String)
-  Index(Int)
-  Slice(Int?, Int?)
+  Index(Int32)
+  Slice(Int32?, Int32?)
   Iterate
   Pipe(Filter, Filter)
   Comma(Filter, Filter)
-  Literal(Json)
+  Literal(@json.Json)
   ArrayConstruct(Filter?)
   ObjectConstruct(Array[(ObjKey, Filter)])
   Paren(Filter)
@@ -70,23 +76,24 @@ pub enum Filter {
   Assign(Filter, Filter)
   Update(Filter, Filter)
   UpdateAlt(Filter, Filter)
+  Label(String, Filter)
+  Break(String)
+  BindingAlt(Array[Pattern], Filter, Filter)
 }
-pub impl Show for Filter
 
+#derive(Show, @debug.Debug)
 pub enum ObjKey {
   StrKey(String)
   ExprKey(Filter)
 }
-pub impl Show for ObjKey
 
+#derive(Show, @debug.Debug)
 pub enum Pattern {
   PatVar(String)
   PatArray(Array[Pattern])
   PatObject(Array[(String, Pattern)])
 }
-pub impl Show for Pattern
 
 // Type aliases
 
 // Traits
-

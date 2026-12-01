@@ -140,7 +140,7 @@ for (const test of supportedTests) {
 
   output += `///|\n`;
   output += `test "jq_compat_${testNum}: ${escapeString(test.filter.slice(0, 60))}" {\n`;
-  output += `  inspect(\n`;
+  output += `  debug_inspect(\n`;
   output += `    run_jq("${filterEsc}", "${inputEsc}"),\n`;
   output += `    content="",\n`;
   output += `  )\n`;

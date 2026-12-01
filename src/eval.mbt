@@ -144,7 +144,7 @@ fn eval_single(
     FuncCall(name, _args) =>
       if name.has_prefix("$") {
         if name == "$__loc__" {
-          let m : Map[String, Json] = Map::new()
+          let m : Map[String, Json] = Map([])
           m["file"] = Json::string("<top-level>")
           m["line"] = Json::number(1.0)
           Json::object(m)
@@ -243,7 +243,7 @@ fn eval(
             Some(v) => if v < 0 { len + v } else { v }
             None => len
           }
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for i = s; i < e && i < len; i = i + 1 {
             if i >= 0 {
               buf.write_char(chars[i])
@@ -277,7 +277,7 @@ fn eval(
       yield_(Json::array(result))
     }
     ObjectConstruct(fields) =>
-      eval_object_construct(fields, 0, Map::new(), input, env, yield_)
+      eval_object_construct(fields, 0, Map([]), input, env, yield_)
     Paren(expr) => eval(expr, input, env, yield_)
     Try(expr) => {
       let results : Array[Json] = []
@@ -336,16 +336,13 @@ fn eval(
       })
     DynSlice(base, start_expr, end_expr) =>
       eval(base, input, env, base_val => {
-        let mut s : Int? = None
-        let mut e : Int? = None
+        let mut s : Int32? = None
+        let mut e : Int32? = None
         match start_expr {
           Some(se) =>
             eval(se, input, env, sv => {
               match sv {
-                Number(n, ..) =>
-                  if !(is_nan(n)) {
-                    s = Some(n.floor().to_int())
-                  }
+                Number(n, ..) => if !is_nan(n) { s = Some(n.floor().to_int()) }
                 _ => raise JqError("slice index must be a number")
               }
             })
@@ -356,7 +353,7 @@ fn eval(
             eval(ee, input, env, ev => {
               match ev {
                 Number(n, ..) =>
-                  if !(is_nan(n)) {
+                  if !is_nan(n) {
                     let floored = n.floor()
                     // jq uses ceil for end index on non-integer floats
                     let idx = if floored < n {
@@ -401,7 +398,7 @@ fn eval(
               Some(v) => if v < 0 { len + v } else { v }
               None => len
             }
-            let buf = StringBuilder::new()
+            let buf = StringBuilder::StringBuilder()
             for i = start; i < end && i < len; i = i + 1 {
               if i >= 0 {
                 buf.write_char(chars[i])
@@ -457,7 +454,7 @@ fn eval(
           yield_(v)
         }
       })
-      if !(has_result) {
+      if !has_result {
         eval(right, input, env, yield_)
       }
     }
@@ -477,10 +474,10 @@ fn eval(
         })
       })
     StringInterp(parts) => {
-      let buf = StringBuilder::new()
+      let buf = StringBuilder::StringBuilder()
       for part in parts {
         let (lit, filter_opt) = part
-        if !(lit.is_empty()) {
+        if !lit.is_empty() {
           buf.write_string(lit)
         }
         match filter_opt {
@@ -516,7 +513,7 @@ fn eval(
           result = setpath_impl(result, p, vals[0])
         }
       }
-      if !(del_paths.is_empty()) {
+      if !del_paths.is_empty() {
         result = delpaths_impl(result, del_paths)
       }
       yield_(result)
@@ -542,7 +539,7 @@ fn eval(
         }
         let mut succeeded = false
         for i = 0; i < patterns.length(); i = i + 1 {
-          if !(succeeded) {
+          if !succeeded {
             let results : Array[Json] = []
             let mut had_error = false
             (fn() -> Unit raise JqError {
@@ -551,7 +548,7 @@ fn eval(
             })() catch {
               JqError(_) => had_error = true
             }
-            if !(had_error) {
+            if !had_error {
               succeeded = true
               for r in results {
                 yield_(r)
@@ -566,7 +563,7 @@ fn eval(
       eval_path(path_expr, input, env, p => paths.push(p))
       for p in paths {
         let current = getpath_impl(result, p)
-        if !(is_truthy(current)) {
+        if !is_truthy(current) {
           let new_val = eval_single(value_expr, input, env)
           result = setpath_impl(result, p, new_val)
         }
@@ -579,7 +576,7 @@ fn eval(
 ///|
 fn eval_object_construct(
   fields : Array[(ObjKey, Filter)],
-  idx : Int,
+  idx : Int32,
   acc : Map[String, Json],
   input : Json,
   env : Scope,

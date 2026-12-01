@@ -55,7 +55,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
           _ => ""
         }
         let count = n.to_int()
-        let buf = StringBuilder::new()
+        let buf = StringBuilder::StringBuilder()
         for i = 0; i < count; i = i + 1 {
           buf.write_string(s)
         }
@@ -72,7 +72,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
           _ => ""
         }
         let count = n.to_int()
-        let buf = StringBuilder::new()
+        let buf = StringBuilder::StringBuilder()
         for i = 0; i < count; i = i + 1 {
           buf.write_string(s)
         }
@@ -95,7 +95,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
     }
     (Div, String(s), String(d)) => {
       let parts : Array[Json] = []
-      s.split(d).each(part => parts.push(Json::string(part.to_string())))
+      s.split(d).each(part => parts.push(Json::string(part.to_owned())))
       Json::array(parts)
     }
     (Sub, Array(a), Array(b)) => {
@@ -108,7 +108,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
             break
           }
         }
-        if !(found) {
+        if !found {
           result.push(a[i])
         }
       }
@@ -132,7 +132,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
     _ =>
       raise JqError(
         "cannot apply " +
-        op.to_string() +
+        Show::to_string(op) +
         " to " +
         json_type(left) +
         " and " +
@@ -143,7 +143,7 @@ fn arith_op(op : ArithOp, left : Json, right : Json) -> Json raise JqError {
 
 ///|
 /// Return a sort-order index for JSON type ordering.
-fn type_order(v : Json) -> Int {
+fn type_order(v : Json) -> Int32 {
   match v {
     Null => 0
     False => 1
@@ -157,7 +157,7 @@ fn type_order(v : Json) -> Int {
 
 ///|
 /// Compare two JSON values, returning -1, 0, or 1.
-fn compare_json(a : Json, b : Json) -> Int {
+fn compare_json(a : Json, b : Json) -> Int32 {
   let ta = type_order(a)
   let tb = type_order(b)
   if ta != tb {
@@ -273,16 +273,13 @@ fn recurse_impl(
 
 ///|
 /// Flatten nested arrays up to a given depth.
-fn flatten_impl(arr : Array[Json], depth : Int, result : Array[Json]) -> Unit {
-  for item in arr {
-    match item {
-      Array(sub) =>
-        if depth > 0 {
-          flatten_impl(sub, depth - 1, result)
-        } else {
-          result.push(item)
-        }
-      _ => result.push(item)
+fn flatten_impl(arr : Array[Json], depth : Int32, result : Array[Json]) -> Unit {
+  let frames = [(arr.iter(), depth)]
+  while frames.last() is Some((items, depth)) {
+    match items.next() {
+      Some(Array(sub)) if depth > 0 => frames.push((sub.iter(), depth - 1))
+      Some(item) => result.push(item)
+      None => ignore(frames.pop())
     }
   }
 }
@@ -303,7 +300,7 @@ fn json_contains(a : Json, b : Json) -> Bool {
             break
           }
         }
-        if !(found) {
+        if !found {
           ok = false
           break
         }
@@ -314,7 +311,7 @@ fn json_contains(a : Json, b : Json) -> Bool {
       let mut ok = true
       map_b.each((k, vb) => {
         match map_a.get(k) {
-          Some(va) => if !(json_contains(va, vb)) { ok = false }
+          Some(va) => if !json_contains(va, vb) { ok = false }
           None => ok = false
         }
       })
@@ -349,11 +346,11 @@ fn walk_impl(
     Object(map) => {
       // jq: reduce keys_unsorted[] as $key ({}; . + {($key): ($in[$key] | walk(f))})
       // reduce uses first output per key; if no output, key is skipped
-      let result : Map[String, Json] = Map::new()
+      let result : Map[String, Json] = Map([])
       map.each((k, v) => {
         let mut found = false
         walk_impl(v, f, env, walked => {
-          if !(found) {
+          if !found {
             found = true
             result[k] = walked
             raise JqError("__walk_break__")
@@ -391,7 +388,7 @@ fn bind_pattern(env : Scope, pattern : Pattern, value : Json) -> Scope {
     PatObject(fields) => {
       let map : Map[String, Json] = match value {
         Object(m) => m
-        _ => Map::new()
+        _ => Map([])
       }
       let mut new_env = env
       for field in fields {
@@ -473,7 +470,7 @@ fn neg_error_desc(v : Json) -> String {
   match v {
     String(s) =>
       if s.iter().count() > 10 {
-        let buf = StringBuilder::new()
+        let buf = StringBuilder::StringBuilder()
         let mut count = 0
         s
         .iter()
@@ -531,7 +528,7 @@ fn jq_error_encode(v : Json) -> String {
 ///|
 fn jq_error_decode(msg : String) -> Json {
   if msg.has_prefix(jq_error_prefix) {
-    let json_str = msg.view(start_offset=jq_error_prefix.length())
+    let json_str = msg.exact_view(start=jq_error_prefix.length())
     @json.parse(json_str) catch {
       _ => Json::string(msg)
     }

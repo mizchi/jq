@@ -1,12 +1,12 @@
 ///|
 priv struct Parser {
   tokens : Array[Token]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
 fn Parser::new(tokens : Array[Token]) -> Parser {
-  { tokens, pos: 0 }
+  { tokens, pos: 0, }
 }
 
 ///|
@@ -30,7 +30,10 @@ fn Parser::expect(self : Parser, expected : Token) -> Unit raise JqError {
   let tok = self.advance()
   if tok != expected {
     raise JqError(
-      "expected " + expected.to_string() + " but got " + tok.to_string(),
+      "expected " +
+      Show::to_string(expected) +
+      " but got " +
+      Show::to_string(tok),
     )
   }
 }
@@ -41,7 +44,7 @@ fn parse(tokens : Array[Token]) -> Filter raise JqError {
   let filter = parser.parse_pipe()
   let tok = parser.peek()
   if tok != Eof {
-    raise JqError("unexpected token: " + tok.to_string())
+    raise JqError("unexpected token: " + Show::to_string(tok))
   }
   filter
 }
@@ -463,7 +466,7 @@ fn Parser::parse_postfix(self : Parser) -> Filter raise JqError {
 }
 
 ///|
-fn Parser::parse_signed_int(self : Parser) -> Int raise JqError {
+fn Parser::parse_signed_int(self : Parser) -> Int32 raise JqError {
   if self.peek() == Minus {
     ignore(self.advance())
     match self.peek() {
@@ -618,7 +621,7 @@ fn Parser::parse_bracket_suffix(self : Parser) -> Filter raise JqError {
           } else {
             // .[n,m,...] multi-index
             let n = num.to_int()
-            let indices : Array[Int] = [n]
+            let indices : Array[Int32] = [n]
             while self.peek() == Comma {
               ignore(self.advance())
               indices.push(self.parse_signed_int())
@@ -819,7 +822,7 @@ fn Parser::parse_primary(self : Parser) -> Filter raise JqError {
     }
     _ => {
       let tok = self.peek()
-      raise JqError("unexpected token: " + tok.to_string())
+      raise JqError("unexpected token: " + Show::to_string(tok))
     }
   }
 }

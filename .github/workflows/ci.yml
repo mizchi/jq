@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check, build, and test
+        run: |
+          moon update
+          moon fmt --check
+          moon check --target native --deny-warn
+          moon build --target native --release
+          moon test --target js -p mizchi/jq
+      - name: Run the native CLI
+        run: |
+          input='{"rows":[{"active":true,"value":7},{"active":false,"value":9},{"active":true,"value":10}]}'
+          filter='[.rows[] | select(.active) | .value] | add'
+          result=$(printf '%s\n' "$input" | _build/native/release/build/cmd/moonjq/moonjq.exe "$filter")
+          test "$result" = "17"
