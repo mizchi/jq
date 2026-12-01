@@ -21,7 +21,7 @@ fn compile_bench(filter : String) -> Filter {
 
 ///|
 test "bench" {
-  let b = @bench.Bench::new()
+  let b = @bench.Bench::Bench()
   let obj3 = @json.parse("{\"a\":1,\"b\":2,\"c\":3}") catch {
     _ => Json::null()
   }

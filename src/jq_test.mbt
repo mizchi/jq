@@ -7,9 +7,9 @@ fn run(filter : String, input : String) -> Array[String] {
 
 ///|
 test "identity" {
-  inspect(run(".", "42"), content="[\"42\"]")
-  inspect(run(".", "\"hello\""), content="[\"\\\"hello\\\"\"]")
-  inspect(
+  debug_inspect(run(".", "42"), content="[\"42\"]")
+  debug_inspect(run(".", "\"hello\""), content="[\"\\\"hello\\\"\"]")
+  debug_inspect(
     run(".", "{\"a\":1}"),
     content=(
       #|["{\"a\":1}"]
@@ -19,13 +19,13 @@ test "identity" {
 
 ///|
 test "field access" {
-  inspect(
+  debug_inspect(
     run(".foo", "{\"foo\":42}"),
     content=(
       #|["42"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(".foo.bar", "{\"foo\":{\"bar\":1}}"),
     content=(
       #|["1"]
@@ -35,13 +35,13 @@ test "field access" {
 
 ///|
 test "array index" {
-  inspect(
+  debug_inspect(
     run(".[0]", "[10,20,30]"),
     content=(
       #|["10"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(".[-1]", "[10,20,30]"),
     content=(
       #|["30"]
@@ -51,7 +51,7 @@ test "array index" {
 
 ///|
 test "iterate" {
-  inspect(
+  debug_inspect(
     run(".[]", "[1,2,3]"),
     content=(
       #|["1", "2", "3"]
@@ -61,7 +61,7 @@ test "iterate" {
 
 ///|
 test "pipe" {
-  inspect(
+  debug_inspect(
     run(".foo | .bar", "{\"foo\":{\"bar\":99}}"),
     content=(
       #|["99"]
@@ -71,7 +71,7 @@ test "pipe" {
 
 ///|
 test "comma" {
-  inspect(
+  debug_inspect(
     run(".foo, .bar", "{\"foo\":1,\"bar\":2}"),
     content=(
       #|["1", "2"]
@@ -81,25 +81,25 @@ test "comma" {
 
 ///|
 test "literals" {
-  inspect(
+  debug_inspect(
     run("null", "0"),
     content=(
       #|["null"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("true", "0"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("42", "0"),
     content=(
       #|["42"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("\"hello\"", "0"),
     content=(
       #|["\"hello\""]
@@ -109,7 +109,7 @@ test "literals" {
 
 ///|
 test "array construct" {
-  inspect(
+  debug_inspect(
     run("[.foo, .bar]", "{\"foo\":1,\"bar\":2}"),
     content=(
       #|["[1,2]"]
@@ -119,7 +119,7 @@ test "array construct" {
 
 ///|
 test "object construct" {
-  inspect(
+  debug_inspect(
     run("{a: .foo}", "{\"foo\":42}"),
     content=(
       #|["{\"a\":42}"]
@@ -129,25 +129,25 @@ test "object construct" {
 
 ///|
 test "arithmetic" {
-  inspect(
+  debug_inspect(
     run(". + 1", "2"),
     content=(
       #|["3"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(". * 2", "3"),
     content=(
       #|["6"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(". - 1", "5"),
     content=(
       #|["4"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("10 / 2", "0"),
     content=(
       #|["5"]
@@ -157,19 +157,19 @@ test "arithmetic" {
 
 ///|
 test "comparison" {
-  inspect(
+  debug_inspect(
     run(". == 1", "1"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(". > 1", "2"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(". < 1", "0"),
     content=(
       #|["true"]
@@ -179,13 +179,13 @@ test "comparison" {
 
 ///|
 test "if-then-else" {
-  inspect(
+  debug_inspect(
     run("if . > 0 then \"pos\" else \"neg\" end", "1"),
     content=(
       #|["\"pos\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("if . > 0 then \"pos\" else \"neg\" end", "-1"),
     content=(
       #|["\"neg\""]
@@ -195,19 +195,19 @@ test "if-then-else" {
 
 ///|
 test "length" {
-  inspect(
+  debug_inspect(
     run("length", "[1,2,3]"),
     content=(
       #|["3"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("length", "\"hello\""),
     content=(
       #|["5"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("length", "{\"a\":1,\"b\":2}"),
     content=(
       #|["2"]
@@ -217,13 +217,13 @@ test "length" {
 
 ///|
 test "keys and values" {
-  inspect(
+  debug_inspect(
     run("keys", "{\"a\":1,\"b\":2}"),
     content=(
       #|["[\"a\",\"b\"]"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("values", "{\"a\":1,\"b\":2}"),
     content=(
       #|["{\"a\":1,\"b\":2}"]
@@ -233,19 +233,19 @@ test "keys and values" {
 
 ///|
 test "type" {
-  inspect(
+  debug_inspect(
     run("type", "42"),
     content=(
       #|["\"number\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("type", "\"s\""),
     content=(
       #|["\"string\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("type", "null"),
     content=(
       #|["\"null\""]
@@ -255,7 +255,7 @@ test "type" {
 
 ///|
 test "select" {
-  inspect(
+  debug_inspect(
     run("[.[] | select(. > 2)]", "[1,2,3,4,5]"),
     content=(
       #|["[3,4,5]"]
@@ -265,7 +265,7 @@ test "select" {
 
 ///|
 test "map" {
-  inspect(
+  debug_inspect(
     run("map(. * 2)", "[1,2,3]"),
     content=(
       #|["[2,4,6]"]
@@ -275,7 +275,7 @@ test "map" {
 
 ///|
 test "add" {
-  inspect(
+  debug_inspect(
     run("add", "[1,2,3]"),
     content=(
       #|["6"]
@@ -285,7 +285,7 @@ test "add" {
 
 ///|
 test "sort" {
-  inspect(
+  debug_inspect(
     run("sort", "[3,1,2]"),
     content=(
       #|["[1,2,3]"]
@@ -295,7 +295,7 @@ test "sort" {
 
 ///|
 test "reverse" {
-  inspect(
+  debug_inspect(
     run("reverse", "[1,2,3]"),
     content=(
       #|["[3,2,1]"]
@@ -305,7 +305,7 @@ test "reverse" {
 
 ///|
 test "unique" {
-  inspect(
+  debug_inspect(
     run("unique", "[1,2,1,3,2]"),
     content=(
       #|["[1,2,3]"]
@@ -315,7 +315,7 @@ test "unique" {
 
 ///|
 test "flatten" {
-  inspect(
+  debug_inspect(
     run("flatten", "[[1,2],[3,[4]]]"),
     content=(
       #|["[1,2,3,4]"]
@@ -325,13 +325,13 @@ test "flatten" {
 
 ///|
 test "range" {
-  inspect(
+  debug_inspect(
     run("[range(3)]", "null"),
     content=(
       #|["[0,1,2]"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("[range(1;4)]", "null"),
     content=(
       #|["[1,2,3]"]
@@ -341,7 +341,7 @@ test "range" {
 
 ///|
 test "reduce" {
-  inspect(
+  debug_inspect(
     run("reduce .[] as $x (0; . + $x)", "[1,2,3,4]"),
     content=(
       #|["10"]
@@ -351,7 +351,7 @@ test "reduce" {
 
 ///|
 test "variable binding" {
-  inspect(
+  debug_inspect(
     run(".foo as $x | .bar + $x", "{\"foo\":10,\"bar\":20}"),
     content=(
       #|["30"]
@@ -361,7 +361,7 @@ test "variable binding" {
 
 ///|
 test "def" {
-  inspect(
+  debug_inspect(
     run("def double: . * 2; [.[] | double]", "[1,2,3]"),
     content=(
       #|["[2,4,6]"]
@@ -371,7 +371,7 @@ test "def" {
 
 ///|
 test "try" {
-  inspect(
+  debug_inspect(
     run("[.[] | try .foo]", "[{\"foo\":1},{},2]"),
     content=(
       #|["[1,null]"]
@@ -381,7 +381,7 @@ test "try" {
 
 ///|
 test "recursive descent" {
-  inspect(
+  debug_inspect(
     run("[.. | numbers]", "{\"a\":{\"b\":1},\"c\":2}"),
     content=(
       #|["[1,2]"]
@@ -391,25 +391,25 @@ test "recursive descent" {
 
 ///|
 test "string operations" {
-  inspect(
+  debug_inspect(
     run("split(\",\")", "\"a,b,c\""),
     content=(
       #|["[\"a\",\"b\",\"c\"]"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("join(\"-\")", "[\"a\",\"b\",\"c\"]"),
     content=(
       #|["\"a-b-c\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("ascii_upcase", "\"hello\""),
     content=(
       #|["\"HELLO\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("ascii_downcase", "\"HELLO\""),
     content=(
       #|["\"hello\""]
@@ -419,7 +419,7 @@ test "string operations" {
 
 ///|
 test "to_entries and from_entries" {
-  inspect(
+  debug_inspect(
     run("[to_entries[] | .key]", "{\"a\":1,\"b\":2}"),
     content=(
       #|["[\"a\",\"b\"]"]
@@ -429,13 +429,13 @@ test "to_entries and from_entries" {
 
 ///|
 test "has" {
-  inspect(
+  debug_inspect(
     run("has(\"foo\")", "{\"foo\":1}"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("has(\"bar\")", "{\"foo\":1}"),
     content=(
       #|["false"]
@@ -445,13 +445,13 @@ test "has" {
 
 ///|
 test "contains" {
-  inspect(
+  debug_inspect(
     run("contains([2,3])", "[1,2,3,4]"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("contains([5])", "[1,2,3]"),
     content=(
       #|["false"]
@@ -461,13 +461,13 @@ test "contains" {
 
 ///|
 test "startswith and endswith" {
-  inspect(
+  debug_inspect(
     run("startswith(\"he\")", "\"hello\""),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("endswith(\"lo\")", "\"hello\""),
     content=(
       #|["true"]
@@ -477,19 +477,19 @@ test "startswith and endswith" {
 
 ///|
 test "any and all" {
-  inspect(
+  debug_inspect(
     run("any(. > 3)", "[1,2,3,4]"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("all(. > 0)", "[1,2,3]"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("all(. > 1)", "[1,2,3]"),
     content=(
       #|["false"]
@@ -499,13 +499,13 @@ test "any and all" {
 
 ///|
 test "min and max" {
-  inspect(
+  debug_inspect(
     run("min", "[3,1,2]"),
     content=(
       #|["1"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("max", "[3,1,2]"),
     content=(
       #|["3"]
@@ -515,13 +515,13 @@ test "min and max" {
 
 ///|
 test "tostring and tonumber" {
-  inspect(
+  debug_inspect(
     run("tostring", "42"),
     content=(
       #|["\"42\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("tonumber", "\"42\""),
     content=(
       #|["42"]
@@ -531,19 +531,19 @@ test "tostring and tonumber" {
 
 ///|
 test "not" {
-  inspect(
+  debug_inspect(
     run("not", "true"),
     content=(
       #|["false"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("not", "false"),
     content=(
       #|["true"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("not", "null"),
     content=(
       #|["true"]
@@ -553,7 +553,7 @@ test "not" {
 
 ///|
 test "object shorthand" {
-  inspect(
+  debug_inspect(
     run("{foo}", "{\"foo\":42}"),
     content=(
       #|["{\"foo\":42}"]
@@ -563,7 +563,7 @@ test "object shorthand" {
 
 ///|
 test "sort_by" {
-  inspect(
+  debug_inspect(
     run(
       "sort_by(.age)", "[{\"name\":\"b\",\"age\":2},{\"name\":\"a\",\"age\":1}]",
     ),
@@ -575,7 +575,7 @@ test "sort_by" {
 
 ///|
 test "group_by" {
-  inspect(
+  debug_inspect(
     run("group_by(.a)", "[{\"a\":1},{\"a\":2},{\"a\":1}]"),
     content=(
       #|["[[{\"a\":1},{\"a\":1}],[{\"a\":2}]]"]
@@ -585,7 +585,7 @@ test "group_by" {
 
 ///|
 test "empty" {
-  inspect(
+  debug_inspect(
     run("[1, empty, 2]", "null"),
     content=(
       #|["[1,2]"]
@@ -595,7 +595,7 @@ test "empty" {
 
 ///|
 test "limit" {
-  inspect(
+  debug_inspect(
     run("[limit(2; .[])]", "[1,2,3,4,5]"),
     content=(
       #|["[1,2]"]
@@ -605,13 +605,13 @@ test "limit" {
 
 ///|
 test "first and last" {
-  inspect(
+  debug_inspect(
     run("first(.[])", "[1,2,3]"),
     content=(
       #|["1"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("last(.[])", "[1,2,3]"),
     content=(
       #|["3"]
@@ -621,13 +621,13 @@ test "first and last" {
 
 ///|
 test "and or" {
-  inspect(
+  debug_inspect(
     run("true and false", "null"),
     content=(
       #|["false"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("true or false", "null"),
     content=(
       #|["true"]
@@ -637,13 +637,13 @@ test "and or" {
 
 ///|
 test "tojson and fromjson" {
-  inspect(
+  debug_inspect(
     run("tojson", "[1,2]"),
     content=(
       #|["\"[1,2]\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("fromjson", "\"[1,2]\""),
     content=(
       #|["[1,2]"]
@@ -653,25 +653,25 @@ test "tojson and fromjson" {
 
 ///|
 test "abs floor ceil round" {
-  inspect(
+  debug_inspect(
     run("abs", "-5"),
     content=(
       #|["5"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("floor", "3.7"),
     content=(
       #|["3"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("ceil", "3.2"),
     content=(
       #|["4"]
     ),
   )
-  inspect(
+  debug_inspect(
     run("round", "3.5"),
     content=(
       #|["4"]
@@ -681,13 +681,13 @@ test "abs floor ceil round" {
 
 ///|
 test "ltrimstr and rtrimstr" {
-  inspect(
+  debug_inspect(
     run("ltrimstr(\"he\")", "\"hello\""),
     content=(
       #|["\"llo\""]
     ),
   )
-  inspect(
+  debug_inspect(
     run("rtrimstr(\"lo\")", "\"hello\""),
     content=(
       #|["\"hel\""]
@@ -697,7 +697,7 @@ test "ltrimstr and rtrimstr" {
 
 ///|
 test "string addition" {
-  inspect(
+  debug_inspect(
     run(". + \" world\"", "\"hello\""),
     content=(
       #|["\"hello world\""]
@@ -707,7 +707,7 @@ test "string addition" {
 
 ///|
 test "array addition" {
-  inspect(
+  debug_inspect(
     run(". + [4,5]", "[1,2,3]"),
     content=(
       #|["[1,2,3,4,5]"]
@@ -717,7 +717,7 @@ test "array addition" {
 
 ///|
 test "object addition" {
-  inspect(
+  debug_inspect(
     run(". + {\"b\":2}", "{\"a\":1}"),
     content=(
       #|["{\"a\":1,\"b\":2}"]
@@ -727,13 +727,13 @@ test "object addition" {
 
 ///|
 test "null propagation" {
-  inspect(
+  debug_inspect(
     run(".foo", "null"),
     content=(
       #|["null"]
     ),
   )
-  inspect(
+  debug_inspect(
     run(".foo.bar", "{\"foo\":null}"),
     content=(
       #|["null"]
@@ -743,13 +743,13 @@ test "null propagation" {
 
 ///|
 test "optional field" {
-  inspect(
+  debug_inspect(
     run(".foo?", "42"),
     content=(
       #|[]
     ),
   )
-  inspect(
+  debug_inspect(
     run("[.[]?]", "42"),
     content=(
       #|["[]"]
@@ -759,7 +759,7 @@ test "optional field" {
 
 ///|
 test "nested array construct" {
-  inspect(
+  debug_inspect(
     run("[.[] | . * 2]", "[1,2,3]"),
     content=(
       #|["[2,4,6]"]
@@ -769,7 +769,7 @@ test "nested array construct" {
 
 ///|
 test "numbers" {
-  inspect(
+  debug_inspect(
     run("[.. | numbers]", "{\"a\":{\"b\":1,\"c\":[2,3]},\"d\":4}"),
     content=(
       #|["[1,2,3,4]"]

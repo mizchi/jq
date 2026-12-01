@@ -10,7 +10,7 @@ fn eval_func_call(
   // Check variable reference
   if name.has_prefix("$") {
     if name == "$__loc__" {
-      let m : Map[String, Json] = Map::new()
+      let m : Map[String, Json] = Map([])
       m["file"] = Json::string("<top-level>")
       m["line"] = Json::number(1.0)
       yield_(Json::object(m))
@@ -122,7 +122,7 @@ fn eval_builtin(
         }
         _ => raise JqError("add requires array input")
       }
-    "not" => yield_(Json::boolean(!(is_truthy(input))))
+    "not" => yield_(Json::boolean(!is_truthy(input)))
     "reverse" =>
       match input {
         Array(arr) => {
@@ -134,7 +134,7 @@ fn eval_builtin(
         }
         String(s) => {
           let chars = Array::from_iter(s.iter())
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for i = chars.length() - 1; i >= 0; i = i - 1 {
             buf.write_char(chars[i])
           }
@@ -242,7 +242,7 @@ fn eval_builtin(
     "fromjson" =>
       match input {
         String(s) => {
-          let trimmed = s.trim(chars=" \t\n\r").to_string()
+          let trimmed = s.trim(chars=" \t\n\r").to_owned()
           if trimmed == "nan" || trimmed == "NaN" {
             yield_(Json::number(0.0 / 0.0))
           } else if trimmed == "infinity" || trimmed == "Infinity" {
@@ -261,7 +261,7 @@ fn eval_builtin(
     "ascii_downcase" =>
       match input {
         String(s) => {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           s.iter().each(c => buf.write_char(c.to_ascii_lowercase()))
           yield_(Json::string(buf.to_string()))
         }
@@ -270,7 +270,7 @@ fn eval_builtin(
     "ascii_upcase" =>
       match input {
         String(s) => {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           s.iter().each(c => buf.write_char(c.to_ascii_uppercase()))
           yield_(Json::string(buf.to_string()))
         }
@@ -281,7 +281,7 @@ fn eval_builtin(
         Object(map) => {
           let result : Array[Json] = []
           map.each((k, v) => {
-            let entry : Map[String, Json] = Map::new()
+            let entry : Map[String, Json] = Map([])
             entry["key"] = Json::string(k)
             entry["value"] = v
             result.push(Json::object(entry))
@@ -293,7 +293,7 @@ fn eval_builtin(
     "from_entries" =>
       match input {
         Array(arr) => {
-          let result : Map[String, Json] = Map::new()
+          let result : Map[String, Json] = Map([])
           for item in arr {
             match item {
               Object(entry) => {
@@ -339,9 +339,9 @@ fn eval_builtin(
       let f = args[0]
       match input {
         Object(map) => {
-          let result : Map[String, Json] = Map::new()
+          let result : Map[String, Json] = Map([])
           map.each((k, v) => {
-            let entry : Map[String, Json] = Map::new()
+            let entry : Map[String, Json] = Map([])
             entry["key"] = Json::string(k)
             entry["value"] = v
             let entry_json = Json::object(entry)
@@ -393,7 +393,7 @@ fn eval_builtin(
       let f = args[0]
       match input {
         Object(map) => {
-          let result : Map[String, Json] = Map::new()
+          let result : Map[String, Json] = Map([])
           map.each((k, v) => eval(f, v, env, nv => result[k] = nv))
           yield_(Json::object(result))
         }
@@ -420,7 +420,7 @@ fn eval_builtin(
           (Array(arr), Number(n, ..)) =>
             yield_(
               Json::boolean(
-                !(is_nan(n)) && n.to_int() >= 0 && n.to_int() < arr.length(),
+                !is_nan(n) && n.to_int() >= 0 && n.to_int() < arr.length(),
               ),
             )
           _ => raise JqError("has: invalid arguments")
@@ -462,7 +462,7 @@ fn eval_builtin(
         let cond = args[1]
         let mut found = false
         eval(gen, input, env, v => {
-          if !(found) {
+          if !found {
             eval(cond, v, env, cv => {
               if is_truthy(cv) {
                 found = true
@@ -484,7 +484,7 @@ fn eval_builtin(
           Array(arr) => {
             let mut ok = true
             for v in arr {
-              if !(is_truthy(v)) {
+              if !is_truthy(v) {
                 ok = false
                 break
               }
@@ -499,8 +499,8 @@ fn eval_builtin(
           Array(arr) => {
             let mut ok = true
             for item in arr {
-              eval(f, item, env, v => if !(is_truthy(v)) { ok = false })
-              if !(ok) {
+              eval(f, item, env, v => if !is_truthy(v) { ok = false })
+              if !ok {
                 break
               }
             }
@@ -515,7 +515,7 @@ fn eval_builtin(
         eval(gen, input, env, v => {
           if ok {
             eval(cond, v, env, cv => {
-              if !(is_truthy(cv)) {
+              if !is_truthy(cv) {
                 ok = false
                 raise JqError("__break__")
               }
@@ -576,7 +576,7 @@ fn eval_builtin(
           let mut current_key = Json::null()
           for i = 0; i < keyed.length(); i = i + 1 {
             if i == 0 || keyed[i].0 != current_key {
-              if !(current_group.is_empty()) {
+              if !current_group.is_empty() {
                 groups.push(Json::array(current_group))
               }
               current_group = []
@@ -584,7 +584,7 @@ fn eval_builtin(
             }
             current_group.push(keyed[i].1)
           }
-          if !(current_group.is_empty()) {
+          if !current_group.is_empty() {
             groups.push(Json::array(current_group))
           }
           yield_(Json::array(groups))
@@ -703,7 +703,7 @@ fn eval_builtin(
         match (input, prefix) {
           (String(s), String(p)) =>
             match s.strip_prefix(p) {
-              Some(rest) => yield_(Json::string(rest.to_string()))
+              Some(rest) => yield_(Json::string(rest.to_owned()))
               None => yield_(input)
             }
           _ => yield_(input)
@@ -718,7 +718,7 @@ fn eval_builtin(
         match (input, suffix) {
           (String(s), String(p)) =>
             match s.strip_suffix(p) {
-              Some(rest) => yield_(Json::string(rest.to_string()))
+              Some(rest) => yield_(Json::string(rest.to_owned()))
               None => yield_(input)
             }
           _ => yield_(input)
@@ -738,7 +738,7 @@ fn eval_builtin(
           while end >= start && chars[end].is_whitespace() {
             end = end - 1
           }
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for i = start; i <= end; i = i + 1 {
             buf.write_char(chars[i])
           }
@@ -755,7 +755,7 @@ fn eval_builtin(
           while start < len && chars[start].is_whitespace() {
             start = start + 1
           }
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for i = start; i < len; i = i + 1 {
             buf.write_char(chars[i])
           }
@@ -772,7 +772,7 @@ fn eval_builtin(
           while end >= 0 && chars[end].is_whitespace() {
             end = end - 1
           }
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for i = 0; i <= end; i = i + 1 {
             buf.write_char(chars[i])
           }
@@ -789,11 +789,11 @@ fn eval_builtin(
           (String(s), String(p)) => {
             let mut result = s
             match result.strip_prefix(p) {
-              Some(rest) => result = rest.to_string()
+              Some(rest) => result = rest.to_owned()
               None => ()
             }
             match result.strip_suffix(p) {
-              Some(rest) => result = rest.to_string()
+              Some(rest) => result = rest.to_owned()
               None => ()
             }
             yield_(Json::string(result))
@@ -808,7 +808,7 @@ fn eval_builtin(
         match (input, sep) {
           (String(s), String(d)) => {
             let parts : Array[Json] = []
-            s.split(d).each(part => parts.push(Json::string(part.to_string())))
+            s.split(d).each(part => parts.push(Json::string(part.to_owned())))
             yield_(Json::array(parts))
           }
           _ => raise JqError("split requires string arguments")
@@ -820,7 +820,7 @@ fn eval_builtin(
       eval(args[0], input, env, sep => {
         match (input, sep) {
           (Array(arr), String(d)) => {
-            let buf = StringBuilder::new()
+            let buf = StringBuilder::StringBuilder()
             for i = 0; i < arr.length(); i = i + 1 {
               if i > 0 {
                 buf.write_string(d)
@@ -882,7 +882,7 @@ fn eval_builtin(
       if args.length() == 1 {
         let mut found = false
         eval(args[0], input, env, v => {
-          if !(found) {
+          if !found {
             found = true
             yield_(v)
             raise JqError("__break__")
@@ -1139,7 +1139,7 @@ fn eval_builtin(
         Number(n, ..) =>
           yield_(
             Json::boolean(
-              !(is_nan(n)) && n != 0.0 && n != 1.0 / 0.0 && n != -1.0 / 0.0,
+              !is_nan(n) && n != 0.0 && n != 1.0 / 0.0 && n != -1.0 / 0.0,
             ),
           )
         _ => yield_(Json::boolean(false))
@@ -1147,9 +1147,7 @@ fn eval_builtin(
     "isfinite" =>
       match input {
         Number(n, ..) =>
-          yield_(
-            Json::boolean(!(is_nan(n)) && n != 1.0 / 0.0 && n != -1.0 / 0.0),
-          )
+          yield_(Json::boolean(!is_nan(n) && n != 1.0 / 0.0 && n != -1.0 / 0.0))
         _ => yield_(Json::boolean(false))
       }
     "abs" | "fabs" =>
@@ -1213,7 +1211,7 @@ fn eval_builtin(
     "implode" =>
       match input {
         Array(arr) => {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           for item in arr {
             match item {
               Number(n, ..) => {
@@ -1595,7 +1593,7 @@ fn eval_builtin(
           let bytes = @base64.decode(s) catch {
             _ => raise JqError("@base64d: invalid base64 input")
           }
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           utf8_to_string(bytes, buf)
           yield_(Json::string(buf.to_string()))
         }
@@ -1610,7 +1608,7 @@ fn eval_builtin(
     "@html" =>
       match input {
         String(s) => {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           s
           .iter()
           .each(c => {
@@ -1631,7 +1629,7 @@ fn eval_builtin(
       match input {
         String(s) => {
           let bytes = string_to_utf8(s)
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           let hex = Array::from_iter("0123456789ABCDEF".iter())
           for i = 0; i < bytes.length(); i = i + 1 {
             let b = bytes[i].to_int()
@@ -1707,7 +1705,7 @@ fn eval_builtin(
         JqError("__break__") => ()
         e => raise e
       }
-      yield_(Json::boolean(!(found)))
+      yield_(Json::boolean(!found))
     }
     "nth" =>
       if args.length() == 2 {
@@ -1804,7 +1802,7 @@ fn eval_builtin(
       let update = args[1]
       let mut current = input
       while true {
-        if !(is_truthy(eval_single(cond, current, env))) {
+        if !is_truthy(eval_single(cond, current, env)) {
           break
         }
         yield_(current)
@@ -1826,7 +1824,7 @@ fn eval_builtin(
     }
     "INDEX" =>
       if args.length() == 2 {
-        let result : Map[String, Json] = Map::new()
+        let result : Map[String, Json] = Map([])
         eval(args[0], input, env, x => {
           let key = eval_single(args[1], x, env)
           match key {
@@ -1837,7 +1835,7 @@ fn eval_builtin(
         })
         yield_(Json::object(result))
       } else if args.length() == 1 {
-        let result : Map[String, Json] = Map::new()
+        let result : Map[String, Json] = Map([])
         eval(Iterate, input, env, x => {
           let key = eval_single(args[0], x, env)
           match key {

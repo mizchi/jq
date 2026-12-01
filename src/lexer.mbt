@@ -181,7 +181,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
         }
       '"' => {
         pos += 1
-        let buf = StringBuilder::new()
+        let buf = StringBuilder::StringBuilder()
         let mut has_interp = false
         let parts : Array[StringInterpPart] = []
         while pos < len && chars[pos] != '"' {
@@ -191,7 +191,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
             buf.reset()
             pos += 2
             let mut depth = 1
-            let expr_buf = StringBuilder::new()
+            let expr_buf = StringBuilder::StringBuilder()
             while pos < len && depth > 0 {
               if chars[pos] == '"' {
                 // Skip over string literals inside interpolation expression
@@ -255,7 +255,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
         pos += 1
         if has_interp {
           let remaining = buf.to_string()
-          if !(remaining.is_empty()) {
+          if !remaining.is_empty() {
             parts.push(Lit(remaining))
           }
           tokens.push(StrInterp(parts))
@@ -265,7 +265,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
       }
       '$' => {
         pos += 1
-        let buf = StringBuilder::new()
+        let buf = StringBuilder::StringBuilder()
         while pos < len &&
               (
                 chars[pos].is_ascii_alphabetic() ||
@@ -283,7 +283,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
       }
       _ =>
         if c.is_ascii_digit() {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           while pos < len && chars[pos].is_ascii_digit() {
             buf.write_char(chars[pos])
             pos += 1
@@ -302,7 +302,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
           let n = parse_number_str(s)
           tokens.push(Num(n))
         } else if c.is_ascii_alphabetic() || c == '_' {
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           while pos < len &&
                 (
                   chars[pos].is_ascii_alphabetic() ||
@@ -315,7 +315,7 @@ fn tokenize(input : String) -> Array[Token] raise JqError {
           tokens.push(keyword_or_ident(buf.to_string()))
         } else if c == '@' {
           pos += 1
-          let buf = StringBuilder::new()
+          let buf = StringBuilder::StringBuilder()
           while pos < len &&
                 (
                   chars[pos].is_ascii_alphabetic() ||

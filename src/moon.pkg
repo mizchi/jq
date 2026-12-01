@@ -1,6 +1,9 @@
 import {
   "moonbitlang/core/json",
-  "moonbitlang/core/bench",
   "moonbitlang/core/math",
-  "moonbitlang/x/codec/base64" @base64,
+  "moonbitlang/x/codec/base64",
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "wbtest"

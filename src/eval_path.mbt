@@ -93,7 +93,7 @@ fn eval_path(
       match base_val {
         Array(arr) => {
           let len = arr.length()
-          let s : Int = match start_expr {
+          let s : Int32 = match start_expr {
             Some(se) => {
               let sv = eval_single(se, input, env)
               match sv {
@@ -110,7 +110,7 @@ fn eval_path(
             }
             None => 0
           }
-          let e : Int = match end_expr {
+          let e : Int32 = match end_expr {
             Some(ee) => {
               let ev = eval_single(ee, input, env)
               match ev {
@@ -174,7 +174,7 @@ fn eval_path(
         // first(expr) - path of first output of expr
         let mut done = false
         eval_path(args[0], input, env, p => {
-          if !(done) {
+          if !done {
             done = true
             yield_(p)
           }
@@ -269,7 +269,7 @@ fn setpath_impl(input : Json, path : Array[Json], value : Json) -> Json {
 fn setpath_at(
   input : Json,
   path : Array[Json],
-  depth : Int,
+  depth : Int32,
   value : Json,
 ) -> Json {
   if depth >= path.length() {
@@ -280,7 +280,7 @@ fn setpath_at(
     String(k) => {
       let map = match input {
         Object(m) => m.copy()
-        _ => Map::new()
+        _ => Map([])
       }
       let child = match map.get(k) {
         Some(v) => v
@@ -346,7 +346,7 @@ fn delpath_single(input : Json, path : Array[Json]) -> Json {
 }
 
 ///|
-fn delpath_at(input : Json, path : Array[Json], depth : Int) -> Json {
+fn delpath_at(input : Json, path : Array[Json], depth : Int32) -> Json {
   if depth >= path.length() {
     return Json::null()
   }
@@ -354,7 +354,7 @@ fn delpath_at(input : Json, path : Array[Json], depth : Int) -> Json {
   if depth == path.length() - 1 {
     match (input, key) {
       (Object(map), String(k)) => {
-        let new_map = Map::new()
+        let new_map = Map([])
         map.each((mk, mv) => if mk != k { new_map[mk] = mv })
         Json::object(new_map)
       }

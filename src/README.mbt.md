@@ -7,7 +7,7 @@ A jq clone implemented in MoonBit. Provides `compile`, `run`, and `run_string` f
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string(".foo", "{\"foo\":42}"),
     content=(
       #|["42"]
@@ -23,7 +23,7 @@ test {
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string("[.[] | select(. > 3)]", "[1,2,3,4,5]"),
     content=(
       #|["[4,5]"]
@@ -81,13 +81,13 @@ test {
 ///|
 test {
   let input = "{\"user\":{\"name\":\"alice\",\"age\":30}}"
-  inspect(
+  debug_inspect(
     @jq.run_string(".user.name", input),
     content=(
       #|["\"alice\""]
     ),
   )
-  inspect(
+  debug_inspect(
     @jq.run_string(".user | keys", input),
     content=(
       #|["[\"age\",\"name\"]"]
@@ -102,13 +102,13 @@ test {
 ///|
 test {
   let arr = "[3,1,4,1,5,9,2,6]"
-  inspect(
+  debug_inspect(
     @jq.run_string("sort | unique", arr),
     content=(
       #|["[1,2,3,4,5,6,9]"]
     ),
   )
-  inspect(
+  debug_inspect(
     @jq.run_string("map(. * 2) | add", arr),
     content=(
       #|["62"]
@@ -122,7 +122,7 @@ test {
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string("reduce .[] as $x (0; . + $x)", "[1,2,3,4,5]"),
     content=(
       #|["15"]
@@ -137,7 +137,7 @@ test {
 ///|
 test {
   let input = "[{\"name\":\"a\",\"val\":1},{\"name\":\"b\",\"val\":2}]"
-  inspect(
+  debug_inspect(
     @jq.run_string("map({(.name): .val}) | add", input),
     content=(
       #|["{\"a\":1,\"b\":2}"]
@@ -151,7 +151,7 @@ test {
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string(
       "map(if . > 0 then \"pos\" elif . == 0 then \"zero\" else \"neg\" end)", "[-1,0,1]",
     ),
@@ -167,7 +167,7 @@ test {
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string(
       "def double: . * 2; def inc: . + 1; map(double | inc)", "[1,2,3]",
     ),
@@ -183,13 +183,13 @@ test {
 ```mbt check
 ///|
 test {
-  inspect(
+  debug_inspect(
     @jq.run_string("@base64", "\"hello\""),
     content=(
       #|["\"aGVsbG8=\""]
     ),
   )
-  inspect(
+  debug_inspect(
     @jq.run_string("@base64d", "\"aGVsbG8=\""),
     content=(
       #|["\"hello\""]

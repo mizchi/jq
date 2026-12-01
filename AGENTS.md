@@ -16,9 +16,9 @@ just run       # run main
 ## Project Structure
 
 - `src/` - Library (lexer, parser, evaluator)
-- `src/main/` - CLI entry point
-- `moon.mod.json` - Module definition
-- `moon.pkg.json` - Package dependencies (per directory)
+- `src/cmd/moonjq/` - CLI entry point
+- `moon.mod` - Module definition
+- `moon.pkg` - Package dependencies (per directory)
 
 ## Coding Convention
 
